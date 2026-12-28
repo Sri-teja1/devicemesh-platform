@@ -1,13 +1,11 @@
 <div align="center">
 
-# DeviceMesh Platform
+<img src="https://github.com/Sri-teja1/Sri-teja1/raw/refs/heads/main/devicemesh-preview.svg" width="78%" alt="DeviceMesh Platform — Cloud-native IoT fleet registry and telemetry ingestion API"/>
 
-**Cloud-native device fleet registry & telemetry ingestion API**
-
-[![Java 17](https://img.shields.io/badge/Java-17-0F766E?style=flat-square)](pom.xml)
-[![Spring Boot 3](https://img.shields.io/badge/Spring_Boot-3-1E293B?style=flat-square)](pom.xml)
-![Docker](https://img.shields.io/badge/Docker-Containers-2563EB?style=flat-square)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-0F766E?style=flat-square)
+[![Java 17](https://img.shields.io/badge/Java-17-6D28D9?style=flat-square)](pom.xml)
+[![Spring Boot 3](https://img.shields.io/badge/Spring_Boot-3-1A1B2E?style=flat-square)](pom.xml)
+![Docker](https://img.shields.io/badge/Docker-Containers-0E7490?style=flat-square)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-6D28D9?style=flat-square)
 
 [Overview](#overview) · [Architecture](#architecture) · [API](#api) · [Getting started](#getting-started) · [Deployment](#deployment)
 
