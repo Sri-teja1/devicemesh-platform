@@ -1,74 +1,64 @@
-<div align="center">
+# DeviceMesh Platform
 
-<img src="https://github.com/Sri-teja1/Sri-teja1/raw/refs/heads/main/devicemesh-preview.svg" width="78%" alt="DeviceMesh Platform — Cloud-native IoT fleet registry and telemetry ingestion API"/>
+**Cloud-native IoT fleet registry and telemetry API**
 
-[![Java 17](https://img.shields.io/badge/Java-17-6D28D9?style=flat-square)](pom.xml)
-[![Spring Boot 3](https://img.shields.io/badge/Spring_Boot-3-1A1B2E?style=flat-square)](pom.xml)
-![Docker](https://img.shields.io/badge/Docker-Containers-0E7490?style=flat-square)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-6D28D9?style=flat-square)
+`Java 17` · `Spring Boot` · `Docker` · `Kubernetes` · `Prometheus`
 
-[Overview](#overview) · [Architecture](#architecture) · [API](#api) · [Getting started](#getting-started) · [Deployment](#deployment)
-
-</div>
-
----
+[Overview](#overview) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification)
 
 ## Overview
 
-DeviceMesh is a self-service registry and telemetry ingestion API for distributed fleets of edge and IoT devices. It demonstrates how a cloud-native service can register devices, track their status across sites, ingest telemetry, and expose operational health signals.
+DeviceMesh is a self-service registry and telemetry ingestion API for distributed edge and IoT fleets. It demonstrates device lifecycle management, telemetry ingestion, filtering and operational observability.
 
-## Key features
+**Status:** Source and local/container deployment configuration available.
 
-| Capability | Implementation |
-| --- | --- |
-| Device management | REST endpoints for registration, status updates, filtering and decommissioning |
-| Telemetry | Ingestion and history retrieval for each device |
-| Reliability | Resilience4j retries and centralized API exception handling |
-| Observability | Spring Boot Actuator, Micrometer, Prometheus metrics and structured logging |
-| Deployment | Multi-stage Docker build; Kubernetes Deployment, Service, ConfigMap, HPA, probes and resource limits |
-| Automation | GitHub Actions build, test and Docker image pipeline |
+## Features
+
+- Device registration, lookup, status updates, filtering and decommissioning
+- Telemetry ingestion and history retrieval
+- Resilience4j retries and centralized API exception handling
+- Spring Boot Actuator, Micrometer and Prometheus metrics
+- Docker multi-stage build and Kubernetes manifests with probes, autoscaling and resource limits
+
+## Tech stack
+
+| Layer | Technology |
+| :--- | :--- |
+| API | Java 17, Spring Boot 3 |
+| Persistence | Spring Data JPA, H2 development database; PostgreSQL-ready |
+| Reliability | Resilience4j, centralized API errors |
+| Observability | Actuator, Micrometer, Prometheus |
+| Infrastructure | Docker, Kubernetes |
+| Verification | Maven, JUnit 5, Mockito, GitHub Actions |
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    A["Client / edge device"] --> B["REST API controllers"]
-    B --> C["Device & telemetry services"]
-    C --> D["Spring Data JPA repositories"]
-    D --> E["H2 (dev) / PostgreSQL-ready (prod)"]
-    C -.-> F["Resilience4j retry"]
-    B -.-> G["Actuator / Prometheus"]
+flowchart LR
+    A[Client or edge device] --> B[REST controllers]
+    B --> C[Device and telemetry services]
+    C --> D[Spring Data JPA repositories]
+    D --> E[(H2 development database)]
+    C -.-> F[Resilience4j retry]
+    B -.-> G[Actuator and Prometheus]
 ```
 
-The service separates HTTP handling, business logic and persistence. Health probes and metrics support Kubernetes operations, while a retry policy protects telemetry ingestion against transient failures.
+HTTP handling, domain logic and persistence are separated. Retries address transient failures, while health probes and metrics support operations.
 
-## Tech stack
+## Repository structure
 
-| Layer | Tools |
-| --- | --- |
-| Backend | Java 17, Spring Boot 3, Spring Data JPA |
-| Database | H2 for development; PostgreSQL-ready |
-| Reliability & monitoring | Resilience4j, Micrometer, Prometheus, Actuator |
-| Infrastructure | Docker, Kubernetes |
-| Build & testing | Maven, GitHub Actions, JUnit 5, Mockito |
+```text
+devicemesh-platform/
+├── .github/workflows/  # CI automation
+├── k8s/                # Kubernetes manifests
+├── src/                # Application and tests
+├── Dockerfile          # Container build
+└── pom.xml             # Maven configuration
+```
 
-## API
+## Local setup
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| POST | `/api/v1/devices` | Register a device |
-| GET | `/api/v1/devices/{id}` | Get a device by ID |
-| GET | `/api/v1/devices?siteId=&status=` | List and filter devices |
-| PATCH | `/api/v1/devices/{id}/status` | Update device status |
-| DELETE | `/api/v1/devices/{id}` | Decommission a device |
-| POST | `/api/v1/devices/{id}/telemetry` | Ingest telemetry |
-| GET | `/api/v1/devices/{id}/telemetry` | Get telemetry history |
-| GET | `/actuator/health` | Health check |
-| GET | `/actuator/prometheus` | Prometheus metrics |
-
-## Getting started
-
-**Prerequisites:** Java 17 and Maven.
+Requires Java 17 and Maven.
 
 ```bash
 git clone https://github.com/Sri-teja1/devicemesh-platform.git
@@ -77,33 +67,45 @@ mvn clean install
 mvn spring-boot:run
 ```
 
-The application listens on port 8080 by default. Check its health:
+Check http://localhost:8080/actuator/health.
+
+## Configuration
+
+The service listens on port 8080 by default. Local development uses H2; configure your production database, infrastructure and access controls before deployment.
+
+### API
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| POST | `/api/v1/devices` | Register a device |
+| GET | `/api/v1/devices/{id}` | Retrieve a device |
+| GET | `/api/v1/devices?siteId=&status=` | List and filter |
+| PATCH | `/api/v1/devices/{id}/status` | Update status |
+| DELETE | `/api/v1/devices/{id}` | Decommission |
+| POST | `/api/v1/devices/{id}/telemetry` | Ingest telemetry |
+| GET | `/api/v1/devices/{id}/telemetry` | Retrieve history |
+| GET | `/actuator/health` | Health check |
+| GET | `/actuator/prometheus` | Metrics |
+
+## Verification
 
 ```bash
+mvn test
 curl http://localhost:8080/actuator/health
 ```
 
-## Project structure
-
-```text
-devicemesh-platform/
-├── .github/workflows/   # CI automation
-├── k8s/                 # Kubernetes manifests
-├── src/                 # Application source and tests
-├── Dockerfile           # Container build
-└── pom.xml              # Maven configuration
-```
+Review [CI results](https://github.com/Sri-teja1/devicemesh-platform/actions) for build and test status.
 
 ## Deployment
 
-**Docker**
+Docker:
 
 ```bash
 docker build -t devicemesh-platform:latest .
 docker run -p 8080:8080 devicemesh-platform:latest
 ```
 
-**Kubernetes**
+Kubernetes (ensure the configured container image is accessible to your cluster):
 
 ```bash
 kubectl apply -f k8s/configmap.yaml
@@ -112,16 +114,10 @@ kubectl apply -f k8s/service.yaml
 kubectl apply -f k8s/hpa.yaml
 ```
 
-## Testing
+## Limitations
 
-```bash
-mvn test
-```
+This is a portfolio engineering project. Production deployment requires authentication, authorization, a durable database and validation of infrastructure, scaling behavior and security.
 
 ---
 
-<div align="center">
-
-**Sri Teja Kale** · [GitHub](https://github.com/Sri-teja1) · [LinkedIn](https://www.linkedin.com/in/sritejakale/)
-
-</div>
+**Developed by Sri Teja Kale** · [Portfolio](https://sri-teja1.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/sritejakale/)
